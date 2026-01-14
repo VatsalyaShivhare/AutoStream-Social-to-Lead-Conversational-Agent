@@ -43,3 +43,46 @@ autostream-agent/
 ├── requirements.txt
 └── README.md
 
+## How to Run Locally
+
+### 1. Install Dependencies
+```bash
+pip install -r requirements.txt
+
+2. Run the Agent
+python main.py
+## ✅ Architecture Explanation (IN `.md`)
+
+```md
+## Architecture Explanation
+
+The AutoStream agent follows a state-driven conversational architecture.
+Each user message is first processed by an intent detection module that
+classifies the input into greeting, product inquiry, high-intent lead,
+or gratitude.
+
+For informational queries, the agent uses Retrieval-Augmented Generation (RAG).
+Pricing and policy information is stored in a local Markdown knowledge base
+and indexed using a FAISS vector store. Relevant documents are retrieved
+and directly used in responses to avoid hallucinations.
+
+When a high-intent user is detected, the agent enters a lead qualification
+workflow where it collects the user’s name, email, and content platform.
+Tool execution is strictly gated and triggered only after all required
+inputs are validated.
+
+Conversation state is maintained using an in-memory dictionary and is
+reset after successful lead capture to prevent duplicate actions.
+
+## WhatsApp Deployment (Conceptual)
+
+To deploy this agent on WhatsApp:
+
+1. WhatsApp Cloud API sends incoming messages to a webhook.
+2. The webhook forwards messages to a backend service (e.g., FastAPI).
+3. Each phone number maps to a persistent conversation state stored in Redis.
+4. The agent processes messages using the same logic as the CLI version.
+5. Responses are sent back to the user via the WhatsApp API.
+
+Only the input/output interface changes; the core agent logic remains unchanged.
+
